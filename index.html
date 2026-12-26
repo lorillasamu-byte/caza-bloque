@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caza de bloques</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;background:#173f5f;color:#fff;font-family:Trebuchet MS,sans-serif}
+h1{margin:0;font-size:2.4rem}
+#campo{position:relative;width:min(92vw,520px);height:60vh;background:#8fd3f4;border-bottom:28px solid #4a9b4f;border-radius:12px;overflow:hidden}
+button{font:700 1rem Trebuchet MS,sans-serif;cursor:pointer;border:0;border-radius:8px}
+#bloque{position:absolute;display:none;width:56px;height:56px;background:#f6b93b;box-shadow:inset -8px -8px #c98512,inset 6px 6px #ffd978}
+#jugar{padding:14px;background:#f6b93b;color:#222}
+</style>
+<h1>Caza de bloques</h1>
+<div>Puntos: <b id="puntos">0</b> | Tiempo: <b id="tiempo">30</b> s | Récord: <b id="record">0</b></div>
+<div id="campo"><button id="bloque" aria-label="Bloque"></button></div>
+<button id="jugar">Jugar</button>
+<script>
+const $=id=>document.getElementById(id);
+let p=0,t=30,reloj,salto,record=0;
+try{record=+localStorage.getItem('record')||0}catch(e){}
+$('record').textContent=record;
+function mover(){
+  const b=$('bloque'),c=$('campo');
+  b.style.left=Math.random()*(c.clientWidth-56)+'px';
+  b.style.top=Math.random()*(c.clientHeight-56)+'px';
+  clearTimeout(salto);
+  salto=setTimeout(mover,Math.max(450,1200-p*30));
+}
+$('bloque').onpointerdown=()=>{$('puntos').textContent=++p;mover()};
+$('jugar').onclick=()=>{
+  p=0;t=30;$('puntos').textContent=p;$('tiempo').textContent=t;
+  $('jugar').disabled=true;$('bloque').style.display='block';mover();
+  reloj=setInterval(()=>{
+    $('tiempo').textContent=--t;
+    if(t>0)return;
+    clearInterval(reloj);clearTimeout(salto);
+    $('bloque').style.display='none';
+    $('jugar').disabled=false;$('jugar').textContent='Jugar otra vez';
+    if(p>record){record=p;$('record').textContent=p;try{localStorage.setItem('record',p)}catch(e){}}
+  },1000);
+};
+</script>
+</html>
